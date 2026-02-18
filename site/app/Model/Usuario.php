@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use App\Adapter\DatabaseAdapter;
+
 class Usuario extends AbstractModel
 {
     protected static string $table = 'usuarios';
@@ -16,13 +18,15 @@ class Usuario extends AbstractModel
 
     public function insert(): void
     {
-        $sql = "INSERT INTO usuarios (nome, email, senha) VALUES (:nome, :email, :senha)";
+        $sql = "INSERT INTO usuarios (nome, email, senha)
+                VALUES (:nome, :email, :senha)";
 
-        parent::db()->prepare($sql)->execute([
+        $adapter = new DatabaseAdapter();
+
+        $adapter->execute($sql, [
             ':nome' => $this->nome,
             ':email' => $this->email,
             ':senha' => $this->senha,
         ]);
     }
 }
-
