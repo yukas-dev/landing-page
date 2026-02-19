@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Usuario;
+use App\Adapter\DatabaseAdapter;
 
 class UsuarioController extends AbstractController
 {
@@ -15,7 +16,9 @@ class UsuarioController extends AbstractController
             return;
         }
 
-        $usuario = new Usuario();
+        // 🔥 Injeção do Adapter no Usuario
+        $usuario = new Usuario(new DatabaseAdapter());
+
         $usuario->nome = $_POST['nome'];
         $usuario->email = $_POST['email'];
         $usuario->senha = password_hash($_POST['senha'], PASSWORD_DEFAULT);
@@ -41,15 +44,13 @@ class UsuarioController extends AbstractController
 
     public function getAll(): void
     {
-        //buscando os dados da camada de banco
+        // Buscando dados do banco
         $usuarios = Usuario::all();
 
         header('Content-type: application/json');
 
-        // convertendo o array para JSON
         echo json_encode($usuarios);
 
         exit;
     }
 }
-

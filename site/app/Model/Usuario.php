@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
-use App\Adapter\DatabaseAdapter;
+use App\Interface\DatabaseInterface;
 
 class Usuario extends AbstractModel
 {
@@ -16,14 +16,19 @@ class Usuario extends AbstractModel
     public string $senha;
     public string $endereco = '';
 
+    private DatabaseInterface $database;
+
+    public function __construct(DatabaseInterface $database)
+    {
+        $this->database = $database;
+    }
+
     public function insert(): void
     {
         $sql = "INSERT INTO usuarios (nome, email, senha)
                 VALUES (:nome, :email, :senha)";
 
-        $adapter = new DatabaseAdapter();
-
-        $adapter->execute($sql, [
+        $this->database->execute($sql, [
             ':nome' => $this->nome,
             ':email' => $this->email,
             ':senha' => $this->senha,
